@@ -1,0 +1,68 @@
+ROAD ACCIDENT DATASET INSPECTION
+==================================================
+Number of rows: 101525
+Number of columns: 44
+
+COLUMN INFORMATION
+==================================================
+collision_index: object
+collision_year: int64
+collision_ref_no: object
+location_easting_osgr: float64
+location_northing_osgr: float64
+longitude: float64
+latitude: float64
+police_force: int64
+collision_severity: int64
+number_of_vehicles: int64
+number_of_casualties: int64
+date: object
+day_of_week: int64
+time: object
+local_authority_district: int64
+local_authority_ons_district: object
+local_authority_highway: object
+local_authority_highway_current: object
+first_road_class: int64
+first_road_number: int64
+road_type: int64
+speed_limit: int64
+junction_detail_historic: int64
+junction_detail: int64
+junction_control: int64
+second_road_class: int64
+second_road_number: int64
+pedestrian_crossing_human_control_historic: int64
+pedestrian_crossing_physical_facilities_historic: int64
+pedestrian_crossing: int64
+light_conditions: int64
+weather_conditions: int64
+road_surface_conditions: int64
+special_conditions_at_site: int64
+carriageway_hazards_historic: int64
+carriageway_hazards: int64
+urban_or_rural_area: int64
+did_police_officer_attend_scene_of_accident: int64
+trunk_road_flag: int64
+lsoa_of_accident_location: object
+enhanced_severity_collision: int64
+collision_injury_based: int64
+collision_adjusted_severity_serious: float64
+collision_adjusted_severity_slight: float64
+
+MISSING VALUES
+==================================================
+location_easting_osgr     2
+location_northing_osgr    2
+longitude                 2
+latitude                  2
+
+DUPLICATE RECORDS
+==================================================
+Duplicate rows: 0
+
+COLLISION SEVERITY DISTRIBUTION
+==================================================
+Fatal (1): 1453 records (1.43%)
+Serious (2): 25191 records (24.81%)
+Slight (3): 74881 records (73.76%)
