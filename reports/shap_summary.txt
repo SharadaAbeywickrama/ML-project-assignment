@@ -1,0 +1,42 @@
+SRI LANKA FOOD PRICE PREDICTION — SHAP EXPLAINABILITY SUMMARY
+=================================================================
+Held-out test records explained: 3886
+Reconstructed Price Metrics -> MAE: 61.1024 LKR | RMSE: 103.7830 LKR | R2: 0.9782
+SHAP Additivity Check (max |base + sum(SHAP) - pred_delta|): 8.53e-14
+
+TOP 10 FEATURES BY MEAN |SHAP| (LKR IMPACT ON PRICE DELTA)
+-----------------------------------------------------------------
+current_price         7.6488
+commodity_name        4.6144
+month                 2.6711
+rolling_mean_3m       2.2535
+lag_3m                1.7878
+month_sin             1.5546
+price_diff_1m         1.2520
+commodity_category    1.1966
+year                  0.9504
+rolling_std_3m        0.7562
+
+INDIVIDUAL WATERFALL EXPLANATION & PRICE RECONSTRUCTION
+-----------------------------------------------------------------
+Observation: Eggplants | Colombo City (Colombo) | 2025-07-15
+Current price (t):          422.31 LKR
+Base value E[Δ]:            +0.22 LKR
+Sum of SHAP contributions:  +19.85 LKR
+Predicted change (Δ):       +20.07 LKR
+Reconstructed next price:   442.38 LKR
+Actual next-month price:    435.57 LKR
+
+Top 6 feature contributions for this sample (LKR):
+current_price      12.5124
+year                8.7365
+commodity_name      3.0779
+month              -2.4523
+quarter            -1.2172
+rolling_mean_3m     0.9815
+
+Generated plots:
+- D:\GITHUB repo\ML assignment\reports\figures\shap_summary.png
+- D:\GITHUB repo\ML assignment\reports\figures\shap_feature_importance.png
+- D:\GITHUB repo\ML assignment\reports\figures\shap_dependence.png
+- D:\GITHUB repo\ML assignment\reports\figures\shap_waterfall.png
