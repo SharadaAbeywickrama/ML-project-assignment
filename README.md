@@ -1,1 +1,52 @@
-# ML-project-assignment
+# Sri Lanka Food Price Prediction (CM3720 Machine Learning)
+
+Machine learning project for predicting next-month retail food prices (in LKR) across Sri Lankan districts and markets using the HDX HAPI Sri Lanka Food Prices dataset.
+
+## Dataset Summary (Data Card)
+
+- **Source file:** `data/raw/hdx_hapi_food_price_lka.csv` (HDX HAPI — Sri Lanka Food Prices, derived from WFP / local market monitoring)
+- **Published dataset link:** _To be added after publishing on Kaggle / Hugging Face / GitHub_
+- **Records:** 31,471 rows, 22 columns (zero missing values, zero exact duplicates)
+- **Coverage:** All 9 provinces, all 25 districts, 43 markets, and 42 commodities (`2017-01-15` to `2025-09-15`, currency `LKR`)
+- **Known limitations:**
+  - Observations prior to `2023-06` are sparse (especially 2018–2022); 91.44% of all records (`28,778` rows) fall in the dense monthly Retail window from `2023-06` to `2025-09` (28 consecutive months across 25 districts, 36 markets, and 33 commodities).
+  - Wholesale records (`635` rows) appear only in 2020–2021, so preprocessing focuses on Retail prices from `2023-06` onward.
+  - Minor market spelling quirks in the raw file (`Keppetipola (DEC}`, `Mulaitivu` vs `Mullativu`) are standardized during preprocessing.
+
+## Project Structure
+
+```text
+├── data/
+│   ├── raw/          # Raw HDX HAPI Sri Lanka food price CSV
+│   └── processed/    # Cleaned monthly lag-engineered modeling dataset
+├── models/           # Trained model artifacts (upcoming)
+├── notebooks/        # Exploratory data analysis notebook
+├── reports/
+│   └── figures/      # Generated EDA charts and evaluation figures
+├── src/
+│   ├── data_inspection.py   # Generates reports/data_quality_report.txt
+│   └── preprocessing.py     # Generates data/processed/food_price_processed.csv
+├── tests/            # Unit tests (upcoming)
+└── requirements.txt
+```
+
+## Setup and Run Instructions
+
+1. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Run dataset inspection:
+   ```bash
+   python src/data_inspection.py
+   ```
+   Outputs `reports/data_quality_report.txt`.
+3. Run data preprocessing (builds causal 1–3 month lag features and `target_next_month_price` without temporal leakage):
+   ```bash
+   python src/preprocessing.py
+   ```
+   Outputs `data/processed/food_price_processed.csv` (`20,583` rows, `23` columns, spanning `2023-09-15` to `2025-08-15`).
+
+## Deployment
+
+- **Live application link:** _To be added after model training and deployment_

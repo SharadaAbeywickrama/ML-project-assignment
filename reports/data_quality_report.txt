@@ -1,68 +1,96 @@
-ROAD ACCIDENT DATASET INSPECTION
-==================================================
-Number of rows: 101525
-Number of columns: 44
+SRI LANKA FOOD PRICE DATASET INSPECTION (HDX HAPI)
+============================================================
+Source file: hdx_hapi_food_price_lka.csv
+Number of rows: 31471
+Number of columns: 22
+Date range: 2017-01-15 to 2025-09-15
+Distinct months: 105
+Distinct quarters: 35
+Provinces (admin1): 9
+Districts (admin2): 25
+Markets: 43
+Commodities: 42
 
 COLUMN INFORMATION
-==================================================
-collision_index: object
-collision_year: int64
-collision_ref_no: object
-location_easting_osgr: float64
-location_northing_osgr: float64
-longitude: float64
-latitude: float64
-police_force: int64
-collision_severity: int64
-number_of_vehicles: int64
-number_of_casualties: int64
-date: object
-day_of_week: int64
-time: object
-local_authority_district: int64
-local_authority_ons_district: object
-local_authority_highway: object
-local_authority_highway_current: object
-first_road_class: int64
-first_road_number: int64
-road_type: int64
-speed_limit: int64
-junction_detail_historic: int64
-junction_detail: int64
-junction_control: int64
-second_road_class: int64
-second_road_number: int64
-pedestrian_crossing_human_control_historic: int64
-pedestrian_crossing_physical_facilities_historic: int64
-pedestrian_crossing: int64
-light_conditions: int64
-weather_conditions: int64
-road_surface_conditions: int64
-special_conditions_at_site: int64
-carriageway_hazards_historic: int64
-carriageway_hazards: int64
-urban_or_rural_area: int64
-did_police_officer_attend_scene_of_accident: int64
-trunk_road_flag: int64
-lsoa_of_accident_location: object
-enhanced_severity_collision: int64
-collision_injury_based: int64
-collision_adjusted_severity_serious: float64
-collision_adjusted_severity_slight: float64
+============================================================
+location_code: object
+has_hrp: bool
+in_gho: bool
+provider_admin1_name: object
+provider_admin2_name: object
+admin1_code: object
+admin1_name: object
+admin2_code: object
+admin2_name: object
+admin_level: int64
+market_name: object
+lat: float64
+lon: float64
+commodity_category: object
+commodity_name: object
+unit: object
+price_flag: object
+price_type: object
+currency_code: object
+price: float64
+reference_period_start: object
+reference_period_end: object
 
-MISSING VALUES
-==================================================
-location_easting_osgr     2
-location_northing_osgr    2
-longitude                 2
-latitude                  2
+MISSING VALUES & DATA VALIDITY
+============================================================
+No missing (null) values in any column.
+Non-positive prices (<= 0): 0
+Price range (LKR): 11.50 to 3735.42 (median: 380.50)
 
 DUPLICATE RECORDS
-==================================================
-Duplicate rows: 0
+============================================================
+Exact duplicate rows: 0
+Duplicate (market, commodity, price_type, unit, date) keys: 0
 
-COLLISION SEVERITY DISTRIBUTION
-==================================================
-Fatal (1): 1453 records (1.43%)
-Serious (2): 25191 records (24.81%)
-Slight (3): 74881 records (73.76%)
+PRICE TYPES & UNITS
+============================================================
+Price types:
+price_type
+Retail       30836
+Wholesale      635
+
+Units:
+unit
+KG        29000
+Unit       1994
+L           457
+750 ML       20
+
+Currencies:
+currency_code
+LKR    31471
+
+COMMODITY CATEGORY DISTRIBUTION
+============================================================
+vegetables and fruits: 12753 records (40.52%)
+meat, fish and eggs: 9076 records (28.84%)
+cereals and tubers: 4090 records (13.00%)
+pulses and nuts: 3825 records (12.15%)
+miscellaneous food: 1250 records (3.97%)
+non-food: 457 records (1.45%)
+oil and fats: 20 records (0.06%)
+
+YEARLY OBSERVATION COUNTS
+============================================================
+2017: 1090 records (3.46%)
+2018: 51 records (0.16%)
+2019: 24 records (0.08%)
+2020: 1024 records (3.25%)
+2021: 125 records (0.40%)
+2022: 232 records (0.74%)
+2023: 7607 records (24.17%)
+2024: 12220 records (38.83%)
+2025: 9098 records (28.91%)
+
+Dense Retail window (>= 2023-06-01): 28778 records (91.44%), 28 consecutive months, 25 districts, 36 markets, 33 commodities.
+
+KNOWN DATA QUIRKS
+============================================================
+- Historical data before 2023-06 is sparse (especially 2018-2022).
+- Wholesale records (635 rows) appear only in 2020-2021.
+- Minor naming quirks: 'Keppetipola (DEC}' and 'Mulaitivu' (2017) vs 'Mullativu' (2023+).
