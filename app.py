@@ -18,7 +18,7 @@ from src.predict import (
 
 st.set_page_config(
     page_title="Sri Lanka Food Price Predictor",
-    page_icon="🇱🇰",
+    page_icon="📊",
     layout="wide",
 )
 
@@ -57,7 +57,7 @@ def main():
         st.error(f"Unable to load processed dataset: {exc}")
         st.stop()
 
-    st.title("🇱🇰 Sri Lanka Next-Month Food Price Predictor")
+    st.title("Sri Lanka Next-Month Food Price Predictor")
     st.caption(
         "Powered by a tuned LightGBM delta-target regressor trained on "
         f"[HDX HAPI Sri Lanka Food Prices]({HDX_HAPI_URL}) "
