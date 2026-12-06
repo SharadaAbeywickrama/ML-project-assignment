@@ -1,5 +1,7 @@
 # Sri Lanka Food Price Prediction (CM3720 Machine Learning)
 
+[![CI](https://github.com/SharadaAbeywickrama/ML-project-assignment/actions/workflows/ci.yml/badge.svg)](https://github.com/SharadaAbeywickrama/ML-project-assignment/actions/workflows/ci.yml)
+
 Machine learning project for predicting next-month retail food prices (in LKR) across Sri Lankan districts and markets using the HDX HAPI Sri Lanka Food Prices dataset.
 
 ## Dataset Summary (Data Card)
@@ -48,6 +50,14 @@ Machine learning project for predicting next-month retail food prices (in LKR) a
   1. **Before and after preprocessing** (`src/preprocessing.py`): validates raw records (`RAW_FOOD_PRICE_SCHEMA`) on load and the engineered modeling dataset (`PROCESSED_FOOD_PRICE_SCHEMA` + `FOOD_PRICE_SCHEMA`) before saving `data/processed/food_price_processed.csv`.
   2. **Before model training** (`src/train.py`): validates `data/processed/food_price_processed.csv` (`validate_processed_data`) before chronological splitting and LightGBM training.
 - **Checks enforced:** required columns exist, non-null values, non-empty market/commodity/category/unit/price-type strings, numeric non-negative prices and targets (`>= 0`), valid parseable dates, and no duplicate records on identifying keys. Validation fails loudly with detailed column/row failure messages and never silently drops or alters invalid rows.
+
+## Continuous Integration (GitHub Actions)
+
+The CI workflow in `.github/workflows/ci.yml` runs automatically on every `push` and `pull_request` targeting `main`:
+
+- Sets up Python `3.11` with `pip` dependency caching and installs packages from `requirements.txt`.
+- Verifies Python syntax across `app.py`, `src/`, and `tests/`.
+- Runs `python -m unittest discover -s tests -v` to verify the 21-feature prediction pipeline, price reconstruction, SHAP additivity, and Pandera data validation checks without retraining models.
 
 ## Setup and Run Instructions
 
