@@ -68,6 +68,11 @@ Machine learning project for predicting next-month retail food prices (in LKR) a
    ```bash
    streamlit run app.py
    ```
+7. View MLflow experiment tracking dashboard (after running `src/train.py`):
+   ```bash
+   mlflow ui
+   ```
+   Open `http://127.0.0.1:5000` in your browser to compare LightGBM and baseline runs.
 
 ## Deployment
 

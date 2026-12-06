@@ -1,6 +1,8 @@
 from pathlib import Path
 
 import joblib
+import mlflow
+import mlflow.lightgbm
 import numpy as np
 import pandas as pd
 from lightgbm import LGBMRegressor, early_stopping
@@ -15,6 +17,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "data" / "processed" / "food_price_processed.csv"
 MODEL_PATH = ROOT / "models" / "lightgbm_food_price_model.pkl"
 REPORT_PATH = ROOT / "reports" / "model_evaluation.txt"
+MLFLOW_TRACKING_URI = f"sqlite:///{(ROOT / 'mlflow.db').as_posix()}"
+MLFLOW_EXPERIMENT = "Sri Lanka Food Price Prediction"
 
 TARGET = "target_next_month_price"
 
@@ -263,9 +267,65 @@ def main() -> None:
     joblib.dump(artifact, MODEL_PATH)
     REPORT_PATH.write_text(report, encoding="utf-8")
 
+    # Log baselines and tuned LightGBM experiment runs to MLflow
+    mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
+    mlflow.set_experiment(MLFLOW_EXPERIMENT)
+
+    split_params = {
+        "split_strategy": "60/20/20_chronological",
+        "features": len(FEATURES),
+        "train_rows": int(train_mask.sum()),
+        "val_rows": int(val_mask.sum()),
+        "test_rows": int(test_mask.sum()),
+    }
+
+    with mlflow.start_run(run_name="Persistence_Baseline"):
+        mlflow.log_params({"model": "Persistence", "target": "next_month_price", **split_params})
+        mlflow.log_metrics(
+            {
+                "MAE": persistence_metrics["mae"],
+                "RMSE": persistence_metrics["rmse"],
+                "MAPE": persistence_metrics["mape"],
+                "R2": persistence_metrics["r2"],
+            }
+        )
+
+    with mlflow.start_run(run_name="LinearRegression_Baseline"):
+        mlflow.log_params({"model": "LinearRegression", "target": "next_month_price", **split_params})
+        mlflow.log_metrics(
+            {
+                "MAE": lr_metrics["mae"],
+                "RMSE": lr_metrics["rmse"],
+                "MAPE": lr_metrics["mape"],
+                "R2": lr_metrics["r2"],
+            }
+        )
+
+    with mlflow.start_run(run_name="LightGBM_Delta_Tuned"):
+        mlflow.log_params(
+            {
+                "model": "LightGBM",
+                "target": "price_delta",
+                **split_params,
+                **best_params,
+            }
+        )
+        mlflow.log_metrics(
+            {
+                "val_MAE": best_val_mae,
+                "MAE": lgbm_metrics["mae"],
+                "RMSE": lgbm_metrics["rmse"],
+                "MAPE": lgbm_metrics["mape"],
+                "R2": lgbm_metrics["r2"],
+            }
+        )
+        mlflow.lightgbm.log_model(final_model, name="lightgbm_model")
+        mlflow.log_artifact(str(REPORT_PATH))
+
     print("\n" + report)
     print(f"Model bundle saved: {MODEL_PATH}")
     print(f"Evaluation saved:   {REPORT_PATH}")
+    print(f"MLflow tracked at:  {MLFLOW_TRACKING_URI} (experiment: {MLFLOW_EXPERIMENT})")
 
 
 if __name__ == "__main__":
