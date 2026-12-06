@@ -1,0 +1,22 @@
+SRI LANKA FOOD PRICE PREDICTION — CATBOOST MODEL
+MODEL TRAINING, TUNING & EVALUATION (60/20/20 CHRONOLOGICAL SPLIT)
+====================================================================
+
+Features (21): admin1_name, admin2_name, market_name, commodity_category, commodity_name, unit, year, month, quarter, month_sin, month_cos, lat, lon, current_price, lag_1m, lag_2m, lag_3m, rolling_mean_3m, rolling_std_3m, price_diff_1m, pct_change_1m
+
+Train records (60%):         12275 (2023-09-15 to 2024-10-15)
+Validation records (20%):    4422 (2024-11-15 to 2025-03-15)
+Full Train refit (80%):      16697
+Test records (20% held-out): 3886 (2025-04-15 to 2025-08-15)
+
+TUNED CATBOOST CONFIGURATION (DELTA TARGET)
+--------------------------------------------------------------------
+Validation MAE (best): 61.8446 LKR
+Best parameters: {'loss_function': 'MAE', 'iterations': 20, 'learning_rate': 0.05, 'depth': 6, 'l2_leaf_reg': 10.0, 'random_seed': 42, 'allow_writing_files': False, 'verbose': False}
+
+HELD-OUT TEST SET COMPARISON
+--------------------------------------------------------------------
+Persistence Baseline -> MAE: 62.8075 LKR | RMSE: 107.5295 LKR | MAPE: 12.00% | R2: 0.9766
+Linear Regression    -> MAE: 72.9709 LKR | RMSE: 112.6233 LKR | MAPE: 15.90% | R2: 0.9743
+Tuned LightGBM       -> MAE: 61.1024 LKR | RMSE: 103.7830 LKR | MAPE: 11.60% | R2: 0.9782
+Tuned CatBoost       -> MAE: 61.4351 LKR | RMSE: 105.1661 LKR | MAPE: 11.48% | R2: 0.9776
