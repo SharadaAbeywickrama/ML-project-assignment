@@ -10,3 +10,4 @@ openpyxl
 joblib>=1.5.0
 streamlit>=1.65.0
 mlflow>=3.0.0
+pandera>=0.24.0

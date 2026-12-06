@@ -28,15 +28,26 @@ Machine learning project for predicting next-month retail food prices (in LKR) a
 │   └── figures/      # Generated EDA charts and evaluation figures
 ├── src/
 │   ├── data_inspection.py   # Generates reports/data_quality_report.txt
-│   ├── preprocessing.py     # Generates data/processed/food_price_processed.csv
-│   ├── train.py             # Tunes & evaluates LightGBM vs baselines
+│   ├── data_validation.py   # Pandera schemas & checks for raw/processed datasets
+│   ├── preprocessing.py     # Generates & validates data/processed/food_price_processed.csv
+│   ├── train.py             # Validates data, then tunes & evaluates LightGBM vs baselines
 │   ├── shap_analysis.py     # Generates SHAP explainability plots & summary
 │   └── predict.py           # Shared 21-feature inference & SHAP explanation helper
 ├── tests/
-│   └── test_pipeline.py     # Unit tests for feature alignment & price reconstruction
+│   ├── test_pipeline.py     # Unit tests for feature alignment & price reconstruction
+│   └── test_validation.py   # Unit tests for Pandera data validation schemas
 ├── app.py                   # Streamlit web application
 └── requirements.txt
 ```
+
+## Data Validation (Pandera)
+
+[Pandera](https://pandera.readthedocs.io/) enforces schema and data-quality checks before data enters preprocessing or model training in `src/data_validation.py`:
+
+- **Where validation runs:**
+  1. **Before and after preprocessing** (`src/preprocessing.py`): validates raw records (`RAW_FOOD_PRICE_SCHEMA`) on load and the engineered modeling dataset (`PROCESSED_FOOD_PRICE_SCHEMA` + `FOOD_PRICE_SCHEMA`) before saving `data/processed/food_price_processed.csv`.
+  2. **Before model training** (`src/train.py`): validates `data/processed/food_price_processed.csv` (`validate_processed_data`) before chronological splitting and LightGBM training.
+- **Checks enforced:** required columns exist, non-null values, non-empty market/commodity/category/unit/price-type strings, numeric non-negative prices and targets (`>= 0`), valid parseable dates, and no duplicate records on identifying keys. Validation fails loudly with detailed column/row failure messages and never silently drops or alters invalid rows.
 
 ## Setup and Run Instructions
 

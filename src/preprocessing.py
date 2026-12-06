@@ -1,8 +1,14 @@
+import sys
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.data_validation import validate_processed_data, validate_raw_data  # noqa: E402
 
 RAW_PATH = ROOT / "data" / "raw" / "hdx_hapi_food_price_lka.csv"
 PROCESSED_PATH = ROOT / "data" / "processed" / "food_price_processed.csv"
@@ -62,6 +68,8 @@ def preprocess_data() -> pd.DataFrame:
     """Clean Sri Lankan retail food price data and engineer causal lag features."""
     print("Loading Sri Lanka food price dataset...")
     df = pd.read_csv(RAW_PATH, low_memory=False)
+    validate_raw_data(df)
+    print("Raw dataset passed Pandera validation.")
 
     missing_columns = [col for col in REQUIRED_RAW_COLUMNS if col not in df.columns]
     if missing_columns:
@@ -152,6 +160,8 @@ def preprocess_data() -> pd.DataFrame:
 
     df["date"] = df["date"].dt.strftime("%Y-%m-%d")
     df = df[OUTPUT_COLUMNS].sort_values(["date", "market_name", "commodity_name"]).reset_index(drop=True)
+    validate_processed_data(df)
+    print("Processed dataset passed Pandera validation.")
 
     PROCESSED_PATH.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(PROCESSED_PATH, index=False)

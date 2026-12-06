@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 import joblib
@@ -13,6 +14,10 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.data_validation import validate_processed_data  # noqa: E402
 
 DATA_PATH = ROOT / "data" / "processed" / "food_price_processed.csv"
 MODEL_PATH = ROOT / "models" / "lightgbm_food_price_model.pkl"
@@ -127,6 +132,8 @@ def main() -> None:
     """Train baselines and tuned LightGBM on a 60/20/20 chronological split."""
     print("Loading processed food price dataset...")
     df = pd.read_csv(DATA_PATH)
+    df = validate_processed_data(df)
+    print("Processed dataset passed Pandera validation.")
     df["date"] = pd.to_datetime(df["date"])
     df = df.sort_values(["date", "market_name", "commodity_name"]).reset_index(drop=True)
 
