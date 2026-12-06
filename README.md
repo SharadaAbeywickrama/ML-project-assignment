@@ -22,8 +22,9 @@ Machine learning project for predicting next-month retail food prices (in LKR) a
 
 ```text
 ├── data/
-│   ├── raw/          # Raw HDX HAPI Sri Lanka food price CSV
-│   └── processed/    # Cleaned monthly lag-engineered modeling dataset
+│   ├── raw/          # DVC-tracked raw HDX HAPI Sri Lanka food price CSV (.dvc pointer in Git)
+│   └── processed/    # DVC-tracked lag-engineered modeling dataset (.dvc pointer in Git)
+├── .dvc/             # DVC configuration and local cache (cache ignored by Git)
 ├── models/           # Trained model artifacts (upcoming)
 ├── notebooks/        # Exploratory data analysis notebook
 ├── reports/
@@ -50,6 +51,16 @@ Machine learning project for predicting next-month retail food prices (in LKR) a
   1. **Before and after preprocessing** (`src/preprocessing.py`): validates raw records (`RAW_FOOD_PRICE_SCHEMA`) on load and the engineered modeling dataset (`PROCESSED_FOOD_PRICE_SCHEMA` + `FOOD_PRICE_SCHEMA`) before saving `data/processed/food_price_processed.csv`.
   2. **Before model training** (`src/train.py`): validates `data/processed/food_price_processed.csv` (`validate_processed_data`) before chronological splitting and LightGBM training.
 - **Checks enforced:** required columns exist, non-null values, non-empty market/commodity/category/unit/price-type strings, numeric non-negative prices and targets (`>= 0`), valid parseable dates, and no duplicate records on identifying keys. Validation fails loudly with detailed column/row failure messages and never silently drops or alters invalid rows.
+
+## Data Versioning (DVC)
+
+This project uses [DVC](https://dvc.org/) (`3.67.1`) alongside Git:
+
+- **Git vs. DVC:** **Git** versions source code, tests, workflows, and lightweight `.dvc` pointer files (`data/raw/hdx_hapi_food_price_lka.csv.dvc`, `data/processed/food_price_processed.csv.dvc`). **DVC** hashes and versions the actual CSV datasets in `.dvc/cache/` while keeping the large data files out of Git history (via `data/raw/.gitignore` and `data/processed/.gitignore`).
+- **Tracked datasets:**
+  - `data/raw/hdx_hapi_food_price_lka.csv` (`5.39 MB`)
+  - `data/processed/food_price_processed.csv` (`4.83 MB`)
+- **Remote storage status:** No cloud remote is configured yet. Supported remotes include DagsHub, AWS S3, Google Cloud Storage, Google Drive, Azure Blob Storage, or a shared local/SSH folder. Until a remote is configured and `dvc push` is run, fresh clones (including GitHub Actions CI and Streamlit Community Cloud) cannot automatically `dvc pull` the CSVs.
 
 ## Continuous Integration (GitHub Actions)
 

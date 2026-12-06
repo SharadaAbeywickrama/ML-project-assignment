@@ -1,0 +1,5 @@
+outs:
+- md5: 95b97c1d40dd1ece1c153ed36d28d2ff
+  size: 4832527
+  hash: md5
+  path: food_price_processed.csv

@@ -1,0 +1,5 @@
+outs:
+- md5: cf9f33847b23b08b498cad7b5c9725d7
+  size: 5389573
+  hash: md5
+  path: hdx_hapi_food_price_lka.csv
