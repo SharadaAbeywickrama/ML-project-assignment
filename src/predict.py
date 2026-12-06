@@ -12,6 +12,7 @@ import shap
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MODEL_PATH = ROOT / "models" / "lightgbm_food_price_model.pkl"
 DEFAULT_DATA_PATH = ROOT / "data" / "processed" / "food_price_processed.csv"
+FALLBACK_DATA_PATH = ROOT / "app_data" / "food_price_processed.csv"
 
 FEATURE_LABELS = {
     "admin1_name": "Province",
@@ -63,10 +64,16 @@ def _get_dagshub_credentials() -> tuple[str, str]:
     return user, token
 
 
-def ensure_processed_data_available(data_path: Path = DEFAULT_DATA_PATH) -> Path:
-    """Ensure the DVC-tracked processed dataset exists locally, pulling from DVC remote if missing."""
+def ensure_processed_data_available(
+    data_path: Path = DEFAULT_DATA_PATH,
+    fallback_path: Path = FALLBACK_DATA_PATH,
+) -> Path:
+    """Return the DVC-tracked dataset, app_data fallback copy, or pull via DVC if missing."""
     if data_path.exists():
         return data_path
+
+    if data_path == DEFAULT_DATA_PATH and fallback_path.exists():
+        return fallback_path
 
     dvc_pointer = Path(f"{data_path}.dvc")
     if not dvc_pointer.exists():

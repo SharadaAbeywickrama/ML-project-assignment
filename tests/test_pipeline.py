@@ -6,6 +6,7 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
+import src.predict as predict_mod
 from src.predict import (
     build_prediction_features,
     ensure_processed_data_available,
@@ -136,6 +137,16 @@ class TestPredictionPipeline(unittest.TestCase):
                     with self.assertRaises(RuntimeError) as ctx:
                         ensure_processed_data_available(csv_path)
                     self.assertIn("DAGSHUB_USER", str(ctx.exception))
+
+    def test_ensure_processed_data_uses_app_data_fallback_when_dvc_copy_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            missing_dvc_copy = Path(tmpdir) / "food_price_processed.csv"
+            with patch.object(predict_mod, "DEFAULT_DATA_PATH", missing_dvc_copy):
+                with patch("src.predict.subprocess.run") as mock_run:
+                    resolved = ensure_processed_data_available(missing_dvc_copy)
+                    self.assertEqual(resolved, predict_mod.FALLBACK_DATA_PATH)
+                    self.assertTrue(resolved.exists())
+                    mock_run.assert_not_called()
 
 
 if __name__ == "__main__":

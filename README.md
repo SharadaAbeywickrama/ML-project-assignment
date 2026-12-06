@@ -24,6 +24,8 @@ Machine learning project for predicting next-month retail food prices (in LKR) a
 ├── data/
 │   ├── raw/          # DVC-tracked raw HDX HAPI Sri Lanka food price CSV (.dvc pointer in Git)
 │   └── processed/    # DVC-tracked lag-engineered modeling dataset (.dvc pointer in Git)
+├── app_data/
+│   └── food_price_processed.csv  # Bundled processed dataset copy for zero-auth Streamlit Cloud boot
 ├── .dvc/             # DVC configuration and local cache (cache ignored by Git)
 ├── models/           # Trained model artifacts (upcoming)
 ├── notebooks/        # Exploratory data analysis notebook
@@ -69,7 +71,7 @@ This project uses [DVC](https://dvc.org/) (`3.67.1`) alongside Git:
   ```
 - **CI & Streamlit Cloud retrieval:**
   - **GitHub Actions (`.github/workflows/ci.yml`)** reads `DAGSHUB_USER` and `DAGSHUB_TOKEN` from GitHub repository secrets and runs `dvc pull` before running `unittest`.
-  - **Streamlit Cloud (`app.py` / `src/predict.py`)** checks if `data/processed/food_price_processed.csv` exists; if missing on a fresh container, it reads `DAGSHUB_USER` and `DAGSHUB_TOKEN` from Streamlit Secrets and runs `dvc pull data/processed/food_price_processed.csv.dvc`.
+  - **Streamlit Cloud (`app.py` / `src/predict.py`)** checks if `data/processed/food_price_processed.csv` exists; when unavailable on a fresh deployment container, it automatically loads the bundled `app_data/food_price_processed.csv` copy without requiring DVC authentication at runtime.
 
 ## Continuous Integration (GitHub Actions)
 
@@ -119,5 +121,5 @@ The CI workflow in `.github/workflows/ci.yml` runs automatically on every `push`
 
 ## Deployment
 
-- **Live application link:** _To be added after model training and deployment_
-- **Streamlit Community Cloud setup:** Set `DAGSHUB_USER` and `DAGSHUB_TOKEN` in **App settings → Secrets** so fresh containers can pull `data/processed/food_price_processed.csv` via DVC on startup.
+- **Live application link:** _To be added after deployment verification_
+- **Streamlit Community Cloud setup:** Connect `SharadaAbeywickrama/ML-project-assignment` (`main` branch, main file `app.py`, Python `3.11`). No DagsHub/DVC secrets are required for deployment because `src/predict.py` automatically falls back to the bundled `app_data/food_price_processed.csv` dataset when the DVC-tracked copy is not present.
