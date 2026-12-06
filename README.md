@@ -121,5 +121,5 @@ The CI workflow in `.github/workflows/ci.yml` runs automatically on every `push`
 
 ## Deployment
 
-- **Live application link:** _To be added after deployment verification_
+- **Live application link:** https://ml-project-assignment-2evqnpovqjhj7nbiof7nov.streamlit.app/
 - **Streamlit Community Cloud setup:** Connect `SharadaAbeywickrama/ML-project-assignment` (`main` branch, main file `app.py`, Python `3.11`). No DagsHub/DVC secrets are required for deployment because `src/predict.py` automatically falls back to the bundled `app_data/food_price_processed.csv` dataset when the DVC-tracked copy is not present.
