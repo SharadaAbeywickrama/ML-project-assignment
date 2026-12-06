@@ -38,14 +38,19 @@ def next_month_label(year: int, month: int) -> str:
     return f"{calendar.month_name[next_m]} {next_y}"
 
 
+HDX_HAPI_URL = "https://data.humdata.org/dataset/hdx-hapi-lka"
+WFP_SOURCE_URL = "https://data.humdata.org/dataset/wfp-food-prices-for-sri-lanka"
+
+
 def main():
     bundle = get_bundle()
     ref_df = get_reference_data()
 
     st.title("🇱🇰 Sri Lanka Next-Month Food Price Predictor")
     st.caption(
-        "Powered by a tuned LightGBM delta-target regressor trained on HDX HAPI Sri Lanka "
-        "retail market prices (25 districts, 36 markets, 33 commodities)."
+        "Powered by a tuned LightGBM delta-target regressor trained on "
+        f"[HDX HAPI Sri Lanka Food Prices]({HDX_HAPI_URL}) "
+        f"(sourced from [WFP Market Monitoring]({WFP_SOURCE_URL}); 25 districts, 36 markets, 33 commodities)."
     )
 
     # Sidebar: model & evaluation snapshot
@@ -62,6 +67,14 @@ def main():
         st.info(
             "The model predicts the monthly change (**Δ LKR**) using the exact 21 training features "
             "and reconstructs the final price via `current_price + predicted_delta`."
+        )
+        st.divider()
+        st.subheader("Data Source")
+        st.markdown(
+            f"- **Dataset:** [HDX HAPI — Sri Lanka Food Prices]({HDX_HAPI_URL})\n"
+            f"- **Primary Source:** [WFP Sri Lanka Food Prices]({WFP_SOURCE_URL})\n"
+            "- **Historical Coverage:** Retail records from `2023-06` to `2025-09` "
+            "(pre-filled defaults represent a historical demonstration, not a live feed)."
         )
 
     # Build exact market and commodity lookup tables from processed history
@@ -120,15 +133,19 @@ def main():
             index=default_month - 1,
             format_func=lambda m: f"{m:02d} — {calendar.month_name[m]}",
         )
-        st.caption(f"Predicting price for: **{next_month_label(int(selected_year), int(selected_month))}**")
+        st.caption(
+            f"Forecast target: **{next_month_label(int(selected_year), int(selected_month))}** "
+            "(historical demonstration from dataset records, not a live feed)"
+        )
 
-    st.subheader("2. Enter Current & Recent Monthly Prices (LKR)")
+    unit_label = commodity_meta["unit"]
+    st.subheader(f"2. Enter Current & Recent Monthly Prices (LKR/{unit_label})")
     p_col1, p_col2, p_col3, p_col4 = st.columns(4)
     # Key inputs by market+commodity so defaults refresh cleanly when selection changes
     state_prefix = f"{selected_market}__{selected_commodity}"
     with p_col1:
         current_price = st.number_input(
-            f"Current Price (t) [{commodity_meta['unit']}]",
+            f"Current Price (t) (LKR/{unit_label})",
             min_value=1.0,
             value=float(round(latest_row["current_price"], 2)),
             step=5.0,
@@ -176,17 +193,23 @@ def main():
         result = predict_next_month_price(input_df, bundle)
 
     st.divider()
-    st.subheader(f"3. Forecast for {next_month_label(int(selected_year), int(selected_month))}")
+    target_label = next_month_label(int(selected_year), int(selected_month))
+    obs_label = f"{calendar.month_name[int(selected_month)]} {int(selected_year)}"
+    st.subheader(f"3. Forecast Demonstration for {target_label} (from {obs_label} inputs)")
+    st.caption(
+        "Note: Pre-filled dates and prices come from historical HDX HAPI records (up to August 2025 predicting "
+        "September 2025) to demonstrate the model—not a live market feed. Adjust any values above for custom scenarios."
+    )
 
     m1, m2, m3 = st.columns(3)
-    m1.metric("Current Price (t)", f"{result['current_price']:.2f} LKR")
+    m1.metric(f"Current Price (t) (LKR/{unit_label})", f"{result['current_price']:.2f} LKR")
     m2.metric(
         "Predicted Change (Δ)",
         f"{result['predicted_delta']:+.2f} LKR",
         f"{result['pct_change_pred']:+.2f}%",
     )
     m3.metric(
-        f"Predicted Price ({commodity_meta['unit']})",
+        f"Predicted Price (LKR/{unit_label})",
         f"{result['predicted_price']:.2f} LKR",
         f"current_price ({result['current_price']:.2f}) + Δ ({result['predicted_delta']:+.2f})",
     )
@@ -196,13 +219,13 @@ def main():
     chart_col, exp_col = st.columns(2)
 
     with chart_col:
-        st.markdown("**Recent Price Trajectory & Forecast (LKR)**")
+        st.markdown(f"**Recent Price Trajectory & Forecast (LKR/{unit_label})**")
         periods = ["t - 3m", "t - 2m", "t - 1m", "Current (t)", "Forecast (t + 1m)"]
         values = [lag_3m, lag_2m, lag_1m, current_price, result["predicted_price"]]
         fig, ax = plt.subplots(figsize=(6.5, 4))
         ax.plot(periods[:4], values[:4], marker="o", linewidth=2, color="#2b6cb0", label="Historical / Current")
         ax.plot(periods[3:], values[3:], marker="D", linewidth=2, linestyle="--", color="#dd6b20", label="Forecast")
-        ax.set_ylabel(f"Price (LKR / {commodity_meta['unit']})")
+        ax.set_ylabel(f"Price (LKR/{unit_label})")
         ax.set_title(f"{selected_commodity} — {selected_market}")
         ax.grid(alpha=0.3)
         ax.legend()

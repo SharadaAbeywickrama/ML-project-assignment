@@ -4,8 +4,8 @@ Machine learning project for predicting next-month retail food prices (in LKR) a
 
 ## Dataset Summary (Data Card)
 
-- **Source file:** `data/raw/hdx_hapi_food_price_lka.csv` (HDX HAPI — Sri Lanka Food Prices, derived from WFP / local market monitoring)
-- **Published dataset link:** _To be added after publishing on Kaggle / Hugging Face / GitHub_
+- **Source file:** `data/raw/hdx_hapi_food_price_lka.csv` ([HDX HAPI — Sri Lanka Food Prices](https://data.humdata.org/dataset/hdx-hapi-lka), derived from [WFP Sri Lanka Food Prices](https://data.humdata.org/dataset/wfp-food-prices-for-sri-lanka))
+- **Published dataset link:** https://data.humdata.org/dataset/hdx-hapi-lka (also included in `data/raw/hdx_hapi_food_price_lka.csv` in this public repository)
 - **Records:** 31,471 rows, 22 columns (zero missing values, zero exact duplicates)
 - **Coverage:** All 9 provinces, all 25 districts, 43 markets, and 42 commodities (`2017-01-15` to `2025-09-15`, currency `LKR`)
 - **Known limitations:**
