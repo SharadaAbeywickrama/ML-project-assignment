@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -40,9 +43,79 @@ def load_model_bundle(model_path: Path = DEFAULT_MODEL_PATH) -> dict[str, Any]:
     return joblib.load(model_path)
 
 
+def _get_dagshub_credentials() -> tuple[str, str]:
+    """Read DagsHub credentials from environment variables or Streamlit secrets."""
+    user = os.getenv("DAGSHUB_USER", "").strip()
+    token = os.getenv("DAGSHUB_TOKEN", "").strip()
+    if user and token:
+        return user, token
+
+    try:
+        import streamlit as st
+
+        if not user and "DAGSHUB_USER" in st.secrets:
+            user = str(st.secrets["DAGSHUB_USER"]).strip()
+        if not token and "DAGSHUB_TOKEN" in st.secrets:
+            token = str(st.secrets["DAGSHUB_TOKEN"]).strip()
+    except Exception:
+        pass
+
+    return user, token
+
+
+def ensure_processed_data_available(data_path: Path = DEFAULT_DATA_PATH) -> Path:
+    """Ensure the DVC-tracked processed dataset exists locally, pulling from DVC remote if missing."""
+    if data_path.exists():
+        return data_path
+
+    dvc_pointer = Path(f"{data_path}.dvc")
+    if not dvc_pointer.exists():
+        raise FileNotFoundError(f"Processed dataset and DVC pointer not found: {data_path}")
+
+    dagshub_user, dagshub_token = _get_dagshub_credentials()
+    dvc_exe = [sys.executable, "-m", "dvc"]
+
+    if dagshub_user and dagshub_token:
+        for option, value in (
+            ("auth", "basic"),
+            ("user", dagshub_user),
+            ("password", dagshub_token),
+        ):
+            auth_res = subprocess.run(
+                [*dvc_exe, "remote", "modify", "--local", "origin", option, value],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if auth_res.returncode != 0:
+                raise RuntimeError("Failed to configure local DVC credentials for remote retrieval.")
+
+    target_arg = str(dvc_pointer.relative_to(ROOT)) if dvc_pointer.is_relative_to(ROOT) else str(dvc_pointer)
+    pull_res = subprocess.run(
+        [*dvc_exe, "pull", target_arg],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if pull_res.returncode != 0 or not data_path.exists():
+        detail = (pull_res.stderr or pull_res.stdout or "").strip()
+        if dagshub_token and dagshub_token in detail:
+            detail = detail.replace(dagshub_token, "***")
+        hint = (
+            "Processed dataset is missing and `dvc pull` failed. "
+            "Set DAGSHUB_USER and DAGSHUB_TOKEN in Streamlit Secrets or environment variables, "
+            "or run `dvc pull` locally."
+        )
+        raise RuntimeError(f"{hint} ({detail})" if detail else hint)
+    return data_path
+
+
 def load_reference_data(data_path: Path = DEFAULT_DATA_PATH) -> pd.DataFrame:
     """Load processed food price history used for market/commodity lookups and defaults."""
-    df = pd.read_csv(data_path)
+    resolved_path = ensure_processed_data_available(data_path)
+    df = pd.read_csv(resolved_path)
     df["date"] = pd.to_datetime(df["date"])
     return df.sort_values(["date", "market_name", "commodity_name"]).reset_index(drop=True)
 

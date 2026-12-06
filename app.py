@@ -1,4 +1,5 @@
 import calendar
+import os
 from pathlib import Path
 
 import matplotlib
@@ -29,6 +30,12 @@ def get_bundle():
 
 @st.cache_data
 def get_reference_data():
+    try:
+        for secret_key in ("DAGSHUB_USER", "DAGSHUB_TOKEN"):
+            if not os.getenv(secret_key) and secret_key in st.secrets:
+                os.environ[secret_key] = str(st.secrets[secret_key])
+    except Exception:
+        pass
     return load_reference_data()
 
 
@@ -44,7 +51,11 @@ WFP_SOURCE_URL = "https://data.humdata.org/dataset/wfp-food-prices-for-sri-lanka
 
 def main():
     bundle = get_bundle()
-    ref_df = get_reference_data()
+    try:
+        ref_df = get_reference_data()
+    except (FileNotFoundError, RuntimeError) as exc:
+        st.error(f"Unable to load processed dataset: {exc}")
+        st.stop()
 
     st.title("🇱🇰 Sri Lanka Next-Month Food Price Predictor")
     st.caption(

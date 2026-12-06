@@ -60,7 +60,16 @@ This project uses [DVC](https://dvc.org/) (`3.67.1`) alongside Git:
 - **Tracked datasets:**
   - `data/raw/hdx_hapi_food_price_lka.csv` (`5.39 MB`)
   - `data/processed/food_price_processed.csv` (`4.83 MB`)
-- **Remote storage status:** No cloud remote is configured yet. Supported remotes include DagsHub, AWS S3, Google Cloud Storage, Google Drive, Azure Blob Storage, or a shared local/SSH folder. Until a remote is configured and `dvc push` is run, fresh clones (including GitHub Actions CI and Streamlit Community Cloud) cannot automatically `dvc pull` the CSVs.
+- **DagsHub DVC remote:** Configured in `.dvc/config` pointing to `https://dagshub.com/SharadaAbeywickrama/ML-project-assignment.dvc` (`auth = basic`). Credentials are **never** stored in Git—local credentials live only in gitignored `.dvc/config.local`.
+- **Retrieving datasets on a fresh clone:**
+  ```bash
+  dvc remote modify --local origin user "<your-dagshub-username>"
+  dvc remote modify --local origin password "<your-dagshub-token>"
+  dvc pull
+  ```
+- **CI & Streamlit Cloud retrieval:**
+  - **GitHub Actions (`.github/workflows/ci.yml`)** reads `DAGSHUB_USER` and `DAGSHUB_TOKEN` from GitHub repository secrets and runs `dvc pull` before running `unittest`.
+  - **Streamlit Cloud (`app.py` / `src/predict.py`)** checks if `data/processed/food_price_processed.csv` exists; if missing on a fresh container, it reads `DAGSHUB_USER` and `DAGSHUB_TOKEN` from Streamlit Secrets and runs `dvc pull data/processed/food_price_processed.csv.dvc`.
 
 ## Continuous Integration (GitHub Actions)
 
@@ -68,13 +77,15 @@ The CI workflow in `.github/workflows/ci.yml` runs automatically on every `push`
 
 - Sets up Python `3.11` with `pip` dependency caching and installs packages from `requirements.txt`.
 - Verifies Python syntax across `app.py`, `src/`, and `tests/`.
+- Pulls DVC-tracked datasets from DagsHub using `DAGSHUB_USER` and `DAGSHUB_TOKEN` repository secrets.
 - Runs `python -m unittest discover -s tests -v` to verify the 21-feature prediction pipeline, price reconstruction, SHAP additivity, and Pandera data validation checks without retraining models.
 
 ## Setup and Run Instructions
 
-1. Install dependencies:
+1. Install dependencies and pull DVC-tracked datasets:
    ```bash
    pip install -r requirements.txt
+   dvc pull
    ```
 2. Run dataset inspection:
    ```bash
@@ -109,3 +120,4 @@ The CI workflow in `.github/workflows/ci.yml` runs automatically on every `push`
 ## Deployment
 
 - **Live application link:** _To be added after model training and deployment_
+- **Streamlit Community Cloud setup:** Set `DAGSHUB_USER` and `DAGSHUB_TOKEN` in **App settings → Secrets** so fresh containers can pull `data/processed/food_price_processed.csv` via DVC on startup.

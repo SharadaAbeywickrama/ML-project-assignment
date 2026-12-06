@@ -1,9 +1,14 @@
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
+import pandas as pd
 
 from src.predict import (
     build_prediction_features,
+    ensure_processed_data_available,
     load_model_bundle,
     load_reference_data,
     predict_next_month_price,
@@ -89,6 +94,48 @@ class TestPredictionPipeline(unittest.TestCase):
             result["predicted_delta"],
             places=6,
         )
+
+    def test_load_reference_data_retrieves_missing_csv_via_dvc(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            csv_path = Path(tmpdir) / "food_price_processed.csv"
+            dvc_path = Path(f"{csv_path}.dvc")
+            dvc_path.write_text("outs:\n- path: food_price_processed.csv\n", encoding="utf-8")
+
+            sample_df = self.ref_df.head(2).copy()
+
+            def fake_subprocess_run(cmd, **kwargs):
+                class Res:
+                    returncode = 0
+                    stdout = ""
+                    stderr = ""
+
+                if "pull" in cmd:
+                    sample_df.to_csv(csv_path, index=False)
+                return Res()
+
+            with patch.dict("os.environ", {"DAGSHUB_USER": "u", "DAGSHUB_TOKEN": "tok"}, clear=False):
+                with patch("src.predict.subprocess.run", side_effect=fake_subprocess_run) as mock_run:
+                    loaded = load_reference_data(csv_path)
+                    self.assertEqual(len(loaded), 2)
+                    commands = [" ".join(call.args[0]) for call in mock_run.call_args_list]
+                    self.assertTrue(any("remote modify --local origin user u" in c for c in commands))
+                    self.assertTrue(any("dvc pull" in c for c in commands))
+
+    def test_ensure_processed_data_raises_clear_error_on_dvc_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            csv_path = Path(tmpdir) / "food_price_processed.csv"
+            Path(f"{csv_path}.dvc").write_text("outs:\n- path: food_price_processed.csv\n", encoding="utf-8")
+
+            class FailRes:
+                returncode = 1
+                stdout = ""
+                stderr = "401 Unauthorized"
+
+            with patch.dict("os.environ", {"DAGSHUB_USER": "", "DAGSHUB_TOKEN": ""}, clear=False):
+                with patch("src.predict.subprocess.run", return_value=FailRes()):
+                    with self.assertRaises(RuntimeError) as ctx:
+                        ensure_processed_data_available(csv_path)
+                    self.assertIn("DAGSHUB_USER", str(ctx.exception))
 
 
 if __name__ == "__main__":
