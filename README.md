@@ -25,8 +25,13 @@ Machine learning project for predicting next-month retail food prices (in LKR) a
 │   └── figures/      # Generated EDA charts and evaluation figures
 ├── src/
 │   ├── data_inspection.py   # Generates reports/data_quality_report.txt
-│   └── preprocessing.py     # Generates data/processed/food_price_processed.csv
-├── tests/            # Unit tests (upcoming)
+│   ├── preprocessing.py     # Generates data/processed/food_price_processed.csv
+│   ├── train.py             # Tunes & evaluates LightGBM vs baselines
+│   ├── shap_analysis.py     # Generates SHAP explainability plots & summary
+│   └── predict.py           # Shared 21-feature inference & SHAP explanation helper
+├── tests/
+│   └── test_pipeline.py     # Unit tests for feature alignment & price reconstruction
+├── app.py                   # Streamlit web application
 └── requirements.txt
 ```
 
@@ -46,6 +51,20 @@ Machine learning project for predicting next-month retail food prices (in LKR) a
    python src/preprocessing.py
    ```
    Outputs `data/processed/food_price_processed.csv` (`20,583` rows, `23` columns, spanning `2023-09-15` to `2025-08-15`).
+4. Train and evaluate the model:
+   ```bash
+   python src/train.py
+   ```
+   Saves `models/lightgbm_food_price_model.pkl` and `reports/model_evaluation.txt`.
+5. Run SHAP explainability:
+   ```bash
+   python src/shap_analysis.py
+   ```
+   Saves `reports/shap_summary.txt` and SHAP plots in `reports/figures/`.
+6. Launch the Streamlit application:
+   ```bash
+   streamlit run app.py
+   ```
 
 ## Deployment
 

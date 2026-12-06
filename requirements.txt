@@ -8,3 +8,4 @@ shap
 jupyter
 openpyxl
 joblib
+streamlit
