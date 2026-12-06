@@ -7,7 +7,10 @@ Machine learning project for predicting next-month retail food prices (in LKR) a
 - **Source file:** `data/raw/hdx_hapi_food_price_lka.csv` ([HDX HAPI — Sri Lanka Food Prices](https://data.humdata.org/dataset/hdx-hapi-lka), derived from [WFP Sri Lanka Food Prices](https://data.humdata.org/dataset/wfp-food-prices-for-sri-lanka))
 - **Published dataset link:** https://data.humdata.org/dataset/hdx-hapi-lka (also included in `data/raw/hdx_hapi_food_price_lka.csv` in this public repository)
 - **Records:** 31,471 rows, 22 columns (zero missing values, zero exact duplicates)
-- **Coverage:** All 9 provinces, all 25 districts, 43 markets, and 42 commodities (`2017-01-15` to `2025-09-15`, currency `LKR`)
+- **Coverage:**
+  - Full raw dataset (`hdx_hapi_food_price_lka.csv`): all 9 provinces, all 25 districts, 43 markets, and 42 commodities (`2017-01-15` to `2025-09-15`, currency `LKR`).
+  - Dense continuous Retail coverage: **June 2023 – September 2025** (`28,778` rows across 28 consecutive months, 25 districts, 36 markets, and 33 commodities).
+  - Processed lag-aligned modeling dataset (`food_price_processed.csv`): `20,583` observation rows (`September 2023 – August 2025`), using `June–August 2023` for initial 3-month lags and `September 2025` as the final next-month target.
 - **Known limitations:**
   - Observations prior to `2023-06` are sparse (especially 2018–2022); 91.44% of all records (`28,778` rows) fall in the dense monthly Retail window from `2023-06` to `2025-09` (28 consecutive months across 25 districts, 36 markets, and 33 commodities).
   - Wholesale records (`635` rows) appear only in 2020–2021, so preprocessing focuses on Retail prices from `2023-06` onward.

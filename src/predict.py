@@ -111,26 +111,28 @@ def summarize_explanation(
     current_price: float,
     predicted_delta: float,
     predicted_price: float,
+    unit_label: str = "Unit",
 ) -> str:
     """Create a plain-English summary of why the model predicted this price change."""
     direction = "increase" if predicted_delta > 0.5 else "decrease" if predicted_delta < -0.5 else "remain nearly unchanged"
+    price_unit = f"LKR/{unit_label}"
     top_up = contributions[contributions["shap_value"] > 0].head(2)
     top_down = contributions[contributions["shap_value"] < 0].head(2)
 
     parts = [
-        f"Starting from the current price of **{current_price:.2f} LKR**, the model predicts a "
-        f"monthly change of **{predicted_delta:+.2f} LKR**, giving an estimated next-month price "
-        f"of **{predicted_price:.2f} LKR** (expected to {direction})."
+        f"Starting from the current price of **{current_price:.2f} {price_unit}**, the model predicts a "
+        f"monthly change of **{predicted_delta:+.2f} {price_unit}**, giving an estimated next-month price "
+        f"of **{predicted_price:.2f} {price_unit}** (expected to {direction})."
     ]
 
     if not top_up.empty:
         up_str = ", ".join(
-            f"**{r['label']}** ({r['shap_value']:+.2f} LKR)" for _, r in top_up.iterrows()
+            f"**{r['label']}** ({r['shap_value']:+.2f} {price_unit})" for _, r in top_up.iterrows()
         )
         parts.append(f"Main upward factors: {up_str}.")
     if not top_down.empty:
         down_str = ", ".join(
-            f"**{r['label']}** ({r['shap_value']:+.2f} LKR)" for _, r in top_down.iterrows()
+            f"**{r['label']}** ({r['shap_value']:+.2f} {price_unit})" for _, r in top_down.iterrows()
         )
         parts.append(f"Main downward factors: {down_str}.")
 
@@ -141,6 +143,7 @@ def predict_next_month_price(input_df: pd.DataFrame, bundle: dict[str, Any]) -> 
     """Predict price delta, reconstruct final LKR price, and compute SHAP feature drivers."""
     model = bundle["model"]
     current_price = float(input_df["current_price"].iloc[0])
+    unit_label = str(input_df["unit"].iloc[0])
 
     predicted_delta = float(model.predict(input_df)[0])
     predicted_price = float(np.clip(current_price + predicted_delta, a_min=0.0, a_max=None))
@@ -165,6 +168,7 @@ def predict_next_month_price(input_df: pd.DataFrame, bundle: dict[str, Any]) -> 
         current_price=current_price,
         predicted_delta=predicted_delta,
         predicted_price=predicted_price,
+        unit_label=unit_label,
     )
 
     return {

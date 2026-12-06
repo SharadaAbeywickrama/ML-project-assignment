@@ -82,6 +82,8 @@ class TestPredictionPipeline(unittest.TestCase):
         self.assertAlmostEqual(result["predicted_price"], expected_price, places=6)
 
         shap_sum = float(np.sum(result["contributions"]["shap_value"]))
+        self.assertEqual(len(result["contributions"]), 21)
+        self.assertIn(f"LKR/{sample['unit']}", result["summary_text"])
         self.assertAlmostEqual(
             result["base_value"] + shap_sum,
             result["predicted_delta"],

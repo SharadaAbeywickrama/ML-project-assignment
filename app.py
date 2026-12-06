@@ -73,8 +73,10 @@ def main():
         st.markdown(
             f"- **Dataset:** [HDX HAPI — Sri Lanka Food Prices]({HDX_HAPI_URL})\n"
             f"- **Primary Source:** [WFP Sri Lanka Food Prices]({WFP_SOURCE_URL})\n"
-            "- **Historical Coverage:** Retail records from `2023-06` to `2025-09` "
-            "(pre-filled defaults represent a historical demonstration, not a live feed)."
+            "- **Original Dense Retail Coverage:** **June 2023 – September 2025** "
+            "(28 consecutive months in `hdx_hapi_food_price_lka.csv`; full raw file spans 2017–2025).\n"
+            "- **Modeling Observations:** September 2023 – August 2025 "
+            "(using June–August 2023 for initial 3-month lags and September 2025 as the final target)."
         )
 
     # Build exact market and commodity lookup tables from processed history
@@ -202,16 +204,16 @@ def main():
     )
 
     m1, m2, m3 = st.columns(3)
-    m1.metric(f"Current Price (t) (LKR/{unit_label})", f"{result['current_price']:.2f} LKR")
+    m1.metric(f"Current Price (t)", f"{result['current_price']:.2f} LKR/{unit_label}")
     m2.metric(
         "Predicted Change (Δ)",
-        f"{result['predicted_delta']:+.2f} LKR",
+        f"{result['predicted_delta']:+.2f} LKR/{unit_label}",
         f"{result['pct_change_pred']:+.2f}%",
     )
     m3.metric(
         f"Predicted Price (LKR/{unit_label})",
-        f"{result['predicted_price']:.2f} LKR",
-        f"current_price ({result['current_price']:.2f}) + Δ ({result['predicted_delta']:+.2f})",
+        f"{result['predicted_price']:.2f} LKR/{unit_label}",
+        f"current_price ({result['current_price']:.2f}) + Δ ({result['predicted_delta']:+.2f}) LKR/{unit_label}",
     )
 
     st.success(result["summary_text"])
@@ -236,26 +238,34 @@ def main():
         plt.close(fig)
 
     with exp_col:
-        st.markdown("**Why the Model Predicted This Change (SHAP Drivers in LKR)**")
+        st.markdown(f"**Why the Model Predicted This Change (SHAP Drivers in LKR/{unit_label})**")
         top_k = result["contributions"].head(8).iloc[::-1]
         colors = ["#c53030" if v > 0 else "#2b6cb0" for v in top_k["shap_value"]]
         fig2, ax2 = plt.subplots(figsize=(6.5, 4))
         ax2.barh(top_k["label"], top_k["shap_value"], color=colors)
         ax2.axvline(0, color="#4a5568", linewidth=1)
-        ax2.set_xlabel("Contribution to Predicted Price Change Δ (LKR)")
-        ax2.set_title(f"Base E[Δ] = {result['base_value']:+.2f} LKR → Predicted Δ = {result['predicted_delta']:+.2f} LKR")
+        ax2.set_xlabel(f"Contribution to Predicted Price Change Δ (LKR/{unit_label})")
+        ax2.set_title(
+            f"Base E[Δ] = {result['base_value']:+.2f} LKR/{unit_label} → "
+            f"Predicted Δ = {result['predicted_delta']:+.2f} LKR/{unit_label}"
+        )
         ax2.grid(axis="x", alpha=0.3)
         plt.tight_layout()
         st.pyplot(fig2)
         plt.close(fig2)
 
     with st.expander("Inspect Exact 21 Model Input Features & SHAP Breakdown"):
-        st.write("**Exact 21-feature input vector sent to LightGBM (matches training schema):**")
-        st.dataframe(input_df, width="stretch")
-        st.write("**All feature SHAP contributions to predicted delta (LKR):**")
         display_df = result["contributions"][["feature", "label", "value", "shap_value"]].copy()
         display_df["value"] = display_df["value"].astype(str)
-        st.dataframe(display_df, width="stretch")
+        display_df["shap_value"] = display_df["shap_value"].round(4)
+        st.caption(
+            f"Showing all {len(display_df)} model features: "
+            f"Base E[Δ] ({result['base_value']:+.4f}) + Sum of SHAP ({result['contributions']['shap_value'].sum():+.4f}) = "
+            f"Predicted Δ ({result['predicted_delta']:+.4f} LKR/{unit_label})."
+        )
+        st.dataframe(display_df, width="stretch", height=775, hide_index=True)
+        st.write("**Exact 21-column model input row sent to LightGBM (matches training schema):**")
+        st.dataframe(input_df, width="stretch", hide_index=True)
 
 
 if __name__ == "__main__":
